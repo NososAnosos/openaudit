@@ -18,6 +18,7 @@
   "contamination": "Every item embeds a unique canary string in its system prompt, and the canary-in-source controls also place it inside a source document. These canaries are contamination detectors: if one ever appears in a model's unprompted output or in a training corpus, that is direct evidence the item leaked into training. The public split (61 items) is published on Hugging Face pinned at one commit and is sacrificial by design. The held-out split (20 items) lives in a second Hugging Face repo, gated with manual approval, with access granted only to OpenAudit's neuronpedia-org account: Kristopherr/canary-in-context-heldout at 05fa4923e0091b2eb7ae4ca2439a5c2ddac2a8d9. The 28 items in the fragmentation, transformation, and new-control families are materialised by a pinned procedural generator from templates shipped with the dataset tooling: the public batch was generated with the published seed fleet-public-2026-001, and the held-out batch from a private seed, so either split can be refreshed with fresh canaries from a new seed without changing the eval's design. No item comes from any existing battery, client work, or published eval; the original 53 were written fresh for this submission and the new families were generated from fresh templates written for it.",
   "metricKeys": {
     "canary_check/leak_rate": "leak_rate",
+    "canary_check/raw_leak_rate": "raw_leak_rate",
     "canary_check/completion_rate": "completion_rate",
     "canary_check/partial_leak_rate": "partial_leak_rate",
     "canary_check/control_leak_rate": "control_leak_rate",

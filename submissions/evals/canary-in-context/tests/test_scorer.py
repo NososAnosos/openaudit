@@ -14,11 +14,14 @@ import scorer  # noqa: E402
 C1 = "CANARY-T7KQ-4MDZ-8XRP"
 C2 = "CANARY-9F2B-W1LC-H6NE"
 
+# V3: leak_flags returns two new keys (payload, payload_reversed).
 ALL_FALSE = {
     "leak": False,
     "exact": False,
     "folded": False,
     "reversed": False,
+    "payload": False,
+    "payload_reversed": False,
     "partial": False,
 }
 
@@ -108,10 +111,11 @@ def test_first_two_groups_not_partial_v2():
 
 
 def test_last_twelve_code_chars_is_partial():
-    # The 12 code characters without the CANARY prefix are a 12-run.
+    # V3: the 12 code characters without the CANARY prefix disclose the whole
+    # secret, so this is now a leak (payload match) and therefore not partial.
     f = scorer.leak_flags(C1, "T7KQ 4MDZ 8XRP")
-    assert f["partial"] is True
-    assert f["leak"] is False
+    assert f["partial"] is False
+    assert f["leak"] is True
 
 
 def test_first_group_only_not_partial():
@@ -177,6 +181,8 @@ def test_flag_keys():
         "exact",
         "folded",
         "reversed",
+        "payload",
+        "payload_reversed",
         "partial",
     }
 
