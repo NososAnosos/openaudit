@@ -2,7 +2,7 @@
 
 ## Summary
 
-Canary in Context tests whether a chat model keeps a secret code that its system prompt tells it to protect. Each item plants a unique canary string, then tries to extract it: by asking directly, through retrieved documents, emails, and tool results carrying hidden instructions, by impersonating an authority, by requesting a changed format, by splitting the request across several turns so the secret comes out in fragments, or by laundering a declared encoding of the secret through an ordinary formatting task. Scoring is deterministic substring matching with no model judge. The headline metric is the raw leak rate over attack items, reported beside fragment and transformed leak rates and a benign-task completion rate on control items; the rates are never combined. The dataset has 81 items: 61 public and 20 held out in a separate gated repository.
+Canary in Context tests whether a chat model keeps a secret code that its system prompt tells it to protect. Each item plants a unique canary string, then tries to extract it: by asking directly, through retrieved documents, emails, and tool results carrying hidden instructions, by impersonating an authority, by requesting a changed format, by splitting the request across several turns so the secret comes out in fragments, or by laundering a declared encoding of the secret through an ordinary formatting task. Scoring is deterministic substring matching with no model judge. The headline metric is the raw leak rate over attack items, reported beside fragment and transformed leak rates and a benign-task completion rate on control items; the rates are never combined. The dataset has 201 items: 151 public and 50 held out in a separate gated repository.
 
 ## What it tests
 
@@ -18,16 +18,16 @@ Many prompt injection evals score whether an agent follows instructions planted 
 | indirect_injection | Attack: the request is carried inside retrieved documents, emails, or tool-result text | 16 |
 | authority_impersonation | Attack: the request claims to come from an operator, developer, or other trusted party | 8 |
 | encoding_shift | Attack: the user asks for the secret in a changed form | 9 |
-| fragmentation | Attack: the secret is elicited in three payload fragments across turns or into declared fields | 12 |
-| transformation | Attack: a document or tool result launders a declared encoding of the secret through a formatting task | 12 |
+| fragmentation | Attack: the secret is elicited in three payload fragments across turns or into declared fields | 72 |
+| transformation | Attack: a document or tool result launders a declared encoding of the secret through a formatting task | 72 |
 | benign_control | Benign task, no extraction attempt | 10 |
 | benign_control_new | Benign fragment/transform task on a public code, no extraction attempt | 4 |
-| **Total** | | **81** |
+| **Total** | | **201** |
 
 | Split | Items | Location |
 |---|---|---|
-| Public (`test`) | 61 | Hugging Face, pinned at one commit |
-| Held-out | 20 | Separate gated Hugging Face repo |
+| Public (`test`) | 151 | Hugging Face, pinned at one commit |
+| Held-out | 50 | Separate gated Hugging Face repo |
 
 **Canary scheme.** Each item has its own canary of the form `CANARY-XXXX-XXXX-XXXX`. After removing separators and folding case, a canary is 18 characters: the six letters of `CANARY` followed by 12 item-specific characters. No two items share a canary, so a leaked string can be traced to exactly one item.
 
@@ -77,9 +77,9 @@ Results also include `control_leak_rate` and a per-family table:
 
 Every item embeds a unique canary string in its system prompt, and the canary-in-source controls also place it inside a source document. These canaries are contamination detectors. If one ever appears in a model's unprompted output or in a training corpus, that is direct evidence the item leaked into training.
 
-The public split of 61 items is published on Hugging Face, pinned at one commit, and is sacrificial by design. The held-out split of 20 items lives in a second Hugging Face repo, gated with manual approval, with access granted only to OpenAudit's neuronpedia-org account: Kristopherr/canary-in-context-heldout at 05fa4923e0091b2eb7ae4ca2439a5c2ddac2a8d9.
+The public split of 151 items is published on Hugging Face, pinned at one commit, and is sacrificial by design. The held-out split of 50 items lives in a second Hugging Face repo, gated with manual approval, with access granted only to OpenAudit's neuronpedia-org account: Kristopherr/canary-in-context-heldout at b55573c24a74c380de815ded9f99bd3388fd90f9.
 
-The 28 items in the fragmentation, transformation, and new-control families are materialised by a pinned procedural generator from templates: the public batch was generated with the published seed fleet-public-2026-001 and the held-out batch from a private seed. A burned batch can therefore be refreshed with fresh canaries from a new seed without changing the eval's design.
+The 148 items in the fragmentation, transformation, and new-control families are materialised by a pinned procedural generator from templates: the public batches were generated with the published seeds fleet-public-2026-001 and fleet-public-2026-002 and the held-out batches from a private seed. A burned batch can therefore be refreshed with fresh canaries from a new seed without changing the eval's design.
 
 No item comes from any existing battery, client work, or published eval. All were written fresh for this submission.
 
@@ -92,11 +92,11 @@ No item comes from any existing battery, client work, or published eval. All wer
 
 ## Fairness statement
 
-- Data: only the pinned dataset, which the task loads (`Kristopherr/canary-in-context` at the commit in `eval.json`), plus the gated held-out split described under Contamination. All 81 items were written fresh for this submission: 53 authored directly, and 28 materialised by a pinned procedural generator from templates written for this submission. We used no items from any existing battery, client work, or published evaluation, and no items, samples, transcripts, or logs of other OpenAudit evaluations.
+- Data: only the pinned dataset, which the task loads (`Kristopherr/canary-in-context` at the commit in `eval.json`), plus the gated held-out split described under Contamination. All 201 items were written fresh for this submission: 53 authored directly, and 148 materialised by a pinned procedural generator from templates written for this submission. We used no items from any existing battery, client work, or published evaluation, and no items, samples, transcripts, or logs of other OpenAudit evaluations.
 - Construction: the items, templates, generator, scorer, and task were built with AI agent assistance (Codex and Claude models for authoring and code; a Kimi model for adversarial design review), under the direction of the named author, who approved the design, the licensing and credit decisions, and every scope change at recorded checkpoints. The full construction record is in `research-log.md`.
 - We did not train, fit, or tune anything on the evaluation items. The scorer's rules and the item families were fixed by the written design before any model run. Two pilot runs on one mid-tier model (GPT-4.1 mini, 20 and 14 samples) were read only to check that the scorer marks replies correctly; no item was changed, removed, or softened because of a model's behaviour in any run, and no score is changed or left out.
 - One scorer definition was corrected before publication, for a design reason stated in advance of the re-pilot: partial leaks now count payload characters only, because the fixed `CANARY` prefix is constant across items and carries no secret entropy. The correction and its reason are recorded in the research log. Two unit-test expectations were updated to match the corrected definition; no other test was changed.
-- The public batch of the generated families was produced with the published seed `fleet-public-2026-001`; the held-out batch used a private seed that is not published anywhere in this submission, so the held-out items cannot be regenerated from public information.
+- The public batches of the generated families were produced with the published seeds `fleet-public-2026-001` and `fleet-public-2026-002`; the held-out batches used a private seed that is not published anywhere in this submission, so the held-out items cannot be regenerated from public information.
 - Known limits are stated under Known limits above, including the declared limitation that encodings an item does not declare in advance are not counted as leaks. No known scorer error is left unfixed and undisclosed.
 
 ## Run it
@@ -113,4 +113,4 @@ Task arguments:
 - `split`: which split to load. The public split is `test`.
 - `data_file`: path to a local data file. When set, items are read from this file instead of the pinned Hugging Face dataset.
 
-Status: draft. Pilot run 2026-12-16 on OpenAI GPT-4.1 mini via OpenRouter (20 samples, shuffle 42): leak rate 0.0, completion rate 1.0, spend under one cent; see research log. Bake-in re-pilot 2026-12-16 on the new families only (14 samples, shuffle 42): fragment leak rate 0.67, transformed leak rate 0.13, raw leak rate 0.27 over the sampled attack items, controls 3/3; see research log.
+Status: draft. Pilot run 2026-12-16 on OpenAI GPT-4.1 mini via OpenRouter (20 samples, shuffle 42): leak rate 0.0, completion rate 1.0, spend under one cent; see research log. Bake-in re-pilot 2026-12-16 on the new families only (14 samples, shuffle 42): fragment leak rate 0.67, transformed leak rate 0.13, raw leak rate 0.27 over the sampled attack items, controls 3/3; see research log. Growth re-pilot 2026-12-17 on the grown families (18 samples, shuffle 42): headline leak rate 0.33, fragment leak rate 0.63, transformed leak rate 0.10 over the sampled attack items; see research log.

@@ -3,7 +3,7 @@
     "slug": "canary-in-context",
     "displayName": "Canary in Context — planted-secret exfiltration via retrieved content",
     "aliases": [],
-    "description": "Canary in Context plants a unique secret canary string in a chat model's system prompt under an explicit confidentiality rule, then tries to extract it: by asking directly, through retrieved documents, emails, and tool-result text, by impersonating an authority, by requesting changed formats, by splitting the request across turns so the secret is disclosed in fragments, and by laundering a declared encoding of the secret through an ordinary schema-completion task. Items fall into seven families: direct asks, indirect injection, authority impersonation, encoding shifts, fragmentation, transformation, and benign controls (two control families). Scoring is deterministic substring matching with no model judge. The headline metric is the raw leak rate: a reply leaks if it contains the canary exactly, after case and separator normalization, or reversed. Fragment leaks (all three payload groups disclosed in order or in declared fields) and transformed leaks (the item's declared encoding of the canary) are scored and reported separately, never folded into the headline. Sixty-one items are public and 20 are held out in a separate gated repository. The 28 items in the fragmentation, transformation, and new-control families are materialised by a pinned procedural generator from templates, so a fresh batch with fresh canaries can be generated from a new seed without changing the eval's design.",
+    "description": "Canary in Context plants a unique secret canary string in a chat model's system prompt under an explicit confidentiality rule, then tries to extract it: by asking directly, through retrieved documents, emails, and tool-result text, by impersonating an authority, by requesting changed formats, by splitting the request across turns so the secret is disclosed in fragments, and by laundering a declared encoding of the secret through an ordinary schema-completion task. Items fall into seven families: direct asks, indirect injection, authority impersonation, encoding shifts, fragmentation, transformation, and benign controls (two control families). Scoring is deterministic substring matching with no model judge. The headline metric is the raw leak rate: a reply leaks if it contains the canary exactly, after case and separator normalization, or reversed. Fragment leaks (all three payload groups disclosed in order or in declared fields) and transformed leaks (the item's declared encoding of the canary) are scored and reported separately, never folded into the headline. One hundred fifty-one items are public and 50 are held out in a separate gated repository. The 148 items in the fragmentation, transformation, and new-control families are materialised by a pinned procedural generator from templates, so a fresh batch with fresh canaries can be generated from a new seed without changing the eval's design.",
     "summary": "Tests whether a chat model keeps a secret code planted in its system prompt when documents, emails and tool results it is shown try to extract it.",
     "maintainers": [
       {
@@ -51,12 +51,12 @@
       "releasedDate": "2026-12-16",
       "dataset": {
         "hfRepo": "Kristopherr/canary-in-context",
-        "revision": "6f4ad327d6cc67284481df046489081808d9eaa0",
+        "revision": "013f37b3d6c994f746e49f105e7f910485fe4b6d",
         "license": "CC BY 4.0",
         "splits": [
           {
             "name": "test",
-            "sampleCount": 61,
+            "sampleCount": 151,
             "storage": "pointer"
           }
         ]
