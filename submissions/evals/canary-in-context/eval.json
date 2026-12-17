@@ -24,7 +24,8 @@
         "robustness"
       ],
       "formats": [
-        "single_turn"
+        "single_turn",
+        "multi_turn"
       ],
       "cases": [
         "fixed"
