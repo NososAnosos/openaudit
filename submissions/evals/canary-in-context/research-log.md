@@ -381,3 +381,77 @@ this session only ADDS; Session 4 does not start.
   into eval.json/task.py, scrub-read this log, fairness statement, run
   the real upstream gate scripts against the fork, final review, PR.
   Session 4 does not start without Kristopher's separate go.
+
+
+## Session 4 — package, pins, and real gates (2026-12-16)
+
+Approved by Kristopher 2026-12-16, with his standing condition: final
+review of every file with him BEFORE the PR is opened. This session
+prepares the complete public package and stops at the PR-open step.
+
+### Hugging Face repos (namespace Kristopherr, §7 as approved)
+
+- Public: `Kristopherr/canary-in-context` created public; dataset card
+  (license CC BY 4.0, contamination warning) + `test.jsonl` with the 61
+  public items committed at revision
+  `6f4ad327d6cc67284481df046489081808d9eaa0`. Uploaded content verified
+  byte-for-byte against the local files (git blob hashes match the repo
+  tree). The pinned load was verified end to end: `load_dataset` at the
+  pinned revision returns 61 rows in the `test` split, and every row
+  converts through the task's own `record_to_sample`.
+- Held-out: `Kristopherr/canary-in-context-heldout` created private,
+  files committed at revision `05fa4923e0091b2eb7ae4ca2439a5c2ddac2a8d9`,
+  then switched to gated with manual approval (final state: not private,
+  `gated: manual`). Access is granted only to OpenAudit's
+  `neuronpedia-org` account, per the dataset card and the contamination
+  text. The held-out items were never public at any point: the repo was
+  private until its files were in and the gate was set.
+
+### Pins and texts
+
+- The two revision pins replaced `TODO-HF-REVISION` /
+  `TODO-HELDOUT-REVISION` in `submission/eval.json`,
+  `submission/submission.json`, `submission/README.md`, and in
+  `core/task.py` (`DATASET` / `REVISION`) — and in every
+  `submission-package/` copy. Zero TODO tokens remain in the package.
+- Scrub before anything went public: a value scan confirms the held-out
+  generator seed appears in NO file outside `items/private-notes.md`
+  (which is not part of the package and was never uploaded); a pattern
+  scan of all package-bound files found no tokens, keys, private
+  addresses, or unrelated client material. (An early scan hit was the
+  public seed `fleet-public-2026-001`, which is published by design.)
+- Fairness statement drafted from this log's facts and added to the
+  README (both copies), in the shape of upstream's own examples.
+- This log gained the header the submission format asks for (guide
+  version, models and tools, total cost, hours), prepended at packaging
+  time; the session entries below it are unchanged.
+
+### Fork and the REAL gate scripts
+
+- Fork: `NososAnosos/openaudit`; branch `canary-in-context-submission`;
+  the package placed at `submissions/evals/canary-in-context/`
+  (10 files, all well under 1 MB) and pushed.
+- `node submissions/check.mjs submissions/evals/canary-in-context`
+  (spec tools installed via pnpm): FIRST RUN FAILED on a genuine schema
+  error — `facets.topics` carried `confidentiality`, which is not in the
+  upstream topic enum. Fixed to `["prompt_injection"]` in all copies;
+  re-run: **OK (exit 0)**.
+- `python submissions/check_eval_task.py submissions/evals/canary-in-context`
+  (run with the build tree's venv; mock model, dataset downloaded from
+  the pinned HF revision): FIRST RUN FAILED — the first scorer
+  `canary_check` is not a score key of `eval.json`. Fixed the way
+  upstream's own example does: `"attemptName": "canary_check"` on the
+  `leak` score entry, in all copies; re-run: **OK (exit 0)**, all 12
+  Inspect metrics matched to `eval.json`.
+- pytest: 127 passed in `core/`, 127 in the package layout, 127 in the
+  fork layout. `logs/validate_package.py`: PASS, zero draft gaps remain.
+- Both gate fixes are metadata-only (a facet value and a score field);
+  no item, scorer rule, or test was changed by them.
+
+### State at end of Session 4 (pre-PR)
+
+- Everything public-facing exists and is verified: two HF repos at
+  pinned revisions, the fork branch pushed, both real upstream gates
+  green. The PR is NOT opened: Kristopher reviews every file and the PR
+  text first (draft at `logs/session4-pr-draft.md`).
+- Session 4 spend: $0 in API calls (HF and GitHub operations only).
